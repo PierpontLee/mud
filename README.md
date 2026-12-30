@@ -1,4 +1,4 @@
-# mud (Crop Advisor)
+# mud (Multiclass Underground Decision-maker)
 
 A full-stack AI application for SWE402 Data Mining. A farmer enters soil and climate
 readings in a web interface. An AI agent (Google Gemini) combines three things:
