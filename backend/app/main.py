@@ -1,34 +1,18 @@
-import json
-import os
 from contextlib import asynccontextmanager
-from pathlib import Path
+from typing import Literal
 
-import joblib
-import numpy as np
-import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-MODEL_DIR = Path(os.getenv("MODEL_DIR", Path(__file__).resolve().parents[2] / "models"))
-state = {}
+from . import agent, rag
+from . import model_service as ms
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    art = joblib.load(MODEL_DIR / "crop_svm.joblib")
-    state["model"] = art["model"]
-    state["features"] = art["features"]
-    state["classes"] = art["classes"]
-    profiles = json.loads((MODEL_DIR / "crop_profiles.json").read_text())
-    state["profiles"] = profiles
-    # overall min/max of each feature in the training data
-    state["range"] = {
-        f: (min(p[f"{f}_min"] for p in profiles.values()),
-            max(p[f"{f}_max"] for p in profiles.values()))
-        for f in art["features"]
-    }
+    ms.load()
+    rag.load()
     yield
-    state.clear()
 
 
 app = FastAPI(title="Crop Recommendation API", lifespan=lifespan)
@@ -58,34 +42,39 @@ class PredictResponse(BaseModel):
     warnings: list[str]
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "model"]
+    text: str
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: list[ChatTurn] = []
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "n_crops": len(state["classes"])}
+    return {"status": "ok"}
 
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: SoilInput):
-    feats = state["features"]
-    row = pd.DataFrame([[getattr(req, f) for f in feats]], columns=feats)
-    proba = state["model"].predict_proba(row)[0]
-    top = np.argsort(proba)[::-1][:3]
-
-    warnings = []
-    for f in feats:
-        v, (lo, hi) = getattr(req, f), state["range"][f]
-        if v < lo or v > hi:
-            warnings.append(f"{f}={v} is outside the training range "
-                            f"[{lo:.1f}, {hi:.1f}]; the prediction may be unreliable.")
-
-    return PredictResponse(
-        top_crops=[CropScore(crop=state["classes"][i], probability=round(float(proba[i]), 4))
-                   for i in top],
-        warnings=warnings)
+    return ms.predict(req.model_dump())
 
 
 @app.get("/profile/{crop}")
 def profile(crop: str):
-    p = state["profiles"].get(crop.lower())
+    p = ms.get_profile(crop)
     if p is None:
         raise HTTPException(status_code=404, detail=f"Unknown crop '{crop}'")
     return p
+
+
+@app.get("/search")
+def search(q: str, crop: str | None = None, k: int = 4):
+    return rag.search(q, k=k, crop=crop)
+
+
+@app.post("/chat")
+def chat(req: ChatRequest):
+    return agent.chat([t.model_dump() for t in req.history], req.message)
