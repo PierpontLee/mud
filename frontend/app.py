@@ -5,10 +5,10 @@ import streamlit as st
 
 API = os.getenv("API_URL", "http://127.0.0.1:8000")
 
-st.set_page_config(page_title="Crop Advisor", page_icon="🌾")
-st.title("🌾 Crop Recommendation Advisor")
-st.caption("Predicts suitable crops from soil and climate readings and answers questions "
-           "using agricultural guides (TNAU, FAO, ICAR, NHB).")
+st.set_page_config(page_title="MUD", page_icon="🌾")
+st.title("🌾 MUD")
+st.caption("Multiclass Underground Decision-maker: predicts suitable crops from soil and climate "
+           "readings and answers questions using agricultural guides (TNAU, FAO, ICAR, NHB).")
 
 if "history" not in st.session_state:
     st.session_state.history = []      # each item: {"role", "text", "tools"}

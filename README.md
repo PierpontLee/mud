@@ -1,7 +1,8 @@
-# mud (Crop Advisor)
+# MUD: Multiclass Underground Decision-maker
 
 A full-stack AI application for SWE402 Data Mining. A farmer enters soil and climate
-readings in a web interface. An AI agent (Google Gemini) combines three things:
+readings in a web interface, and MUD recommends which of 22 crops to grow. An AI agent
+(Google Gemini) combines three things:
 
 1. **A trained data mining model** (RBF-SVM on 22 crops) served through FastAPI
 2. **A RAG pipeline** over agricultural guides (TNAU, FAO, ICAR, NHB), with page-level citations
@@ -48,14 +49,14 @@ from https://aistudio.google.com. Ports 8000 and 8501 must be free.
 5. See the saved plan in the database:
 
    ```
-   docker compose exec mongo mongosh --quiet --eval "db.getSiblingDB('crop_advisor').farm_plans.find().pretty()"
+   docker compose exec mongo mongosh --quiet --eval "db.getSiblingDB('mud').farm_plans.find().pretty()"
    ```
 
 Stop with `Ctrl+C`, then `docker compose down` (add `-v` to also delete saved plans).
 
 Docker Hub images:
-- https://hub.docker.com/r/pierpontll/crop-advisor-backend
-- https://hub.docker.com/r/pierpontll/crop-advisor-frontend
+- https://hub.docker.com/r/pierpontll/mud-backend
+- https://hub.docker.com/r/pierpontll/mud-frontend
 
 ### Build the images from source instead
 

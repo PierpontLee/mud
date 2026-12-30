@@ -12,7 +12,7 @@ def save_plan(doc: dict) -> dict:
     try:
         from pymongo import MongoClient
         client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
-        res = client["crop_advisor"]["farm_plans"].insert_one(dict(doc))
+        res = client["mud"]["farm_plans"].insert_one(dict(doc))
         return {"saved_to": "mongodb", "id": str(res.inserted_id)}
     except Exception:
         FALLBACK.parent.mkdir(exist_ok=True)

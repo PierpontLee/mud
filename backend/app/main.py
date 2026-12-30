@@ -15,7 +15,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Crop Recommendation API", lifespan=lifespan)
+app = FastAPI(title="MUD: Multiclass Underground Decision-maker", lifespan=lifespan)
 
 
 class SoilInput(BaseModel):

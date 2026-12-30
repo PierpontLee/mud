@@ -1,3 +1,4 @@
+name: mud
 
 services:
   mongo:
@@ -7,7 +8,7 @@ services:
       - mongo_data:/data/db
 
   backend:
-    image: pierpontll/crop-advisor-backend:latest
+    image: pierpontll/mud-backend:latest
     restart: unless-stopped
     env_file: .env
     environment:
@@ -18,7 +19,7 @@ services:
       - "8000:8000"
 
   frontend:
-    image: pierpontll/crop-advisor-frontend:latest
+    image: pierpontll/mud-frontend:latest
     restart: unless-stopped
     environment:
       API_URL: http://backend:8000
